@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TeamTrack AI Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">
+                <h1>TeamTrack <span>AI</span></h1>
+            </div>
+            <button id="refresh-btn" onclick="refreshPredictions()">
+                <span class="icon">↻</span> Generate New Predictions
+            </button>
+        </header>
+
+        <main>
+            <div class="hero">
+                <h2>Live Forecasting Results</h2>
+                <p>Visualizing LSTM-based trajectory predictions for soccer players.</p>
+                <div class="explanation-box">
+                    <h3>Understanding the Visualization</h3>
+                    <p>We use a 3-panel layout to explain the AI's reasoning:</p>
+                    <div class="legend-grid">
+                        <div class="legend-item">
+                            <h4>1. Past Context (Left)</h4>
+                            <p>Shows the player's movement history leading up to the current moment.</p>
+                        </div>
+                        <div class="legend-item">
+                            <h4>2. AI Prediction (Center)</h4>
+                            <p>Our model predicts the future trajectory (Magenta) based on the past.</p>
+                        </div>
+                        <div class="legend-item">
+                            <h4>3. Ground Truth (Right)</h4>
+                            <p>The actual future path (Yellow) for comparison.</p>
+                        </div>
+                    </div>
+                    
+                    <h3>Key Symbols:</h3>
+                    <ul class="symbol-list">
+                        <li><span class="icon">🟢</span> <strong>Team A (Green):</strong> Home team players.</li>
+                        <li><span class="icon">🔴</span> <strong>Team B (Red):</strong> Away team players.</li>
+                        <li><span class="icon">🕴️</span> <strong>Referee (Yellow):</strong> Match official.</li>
+                        <li><span class="icon">⚽</span> <strong>Ball:</strong> The target of play.</li>
+                        <li><span class="icon">↗️</span> <strong>Velocity Arrow:</strong> Indicates the predicted speed and direction.</li>
+                        <li><span class="icon">🏟️</span> <strong>Audience & Zones:</strong> Contextual elements like crowd and goal kick areas.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="gallery" id="gallery">
+                {% for image in images %}
+                <div class="card">
+                    <img src="{{ url_for('static', filename='images/' + image) }}" alt="Prediction">
+                    <div class="card-info">
+                        <h3>Sample {{ loop.index }}</h3>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </main>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>

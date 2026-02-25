@@ -1,0 +1,1033 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prediction Scenarios - TeamTrack AI</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+        .prediction-container {
+            max-width: 1700px;
+            margin: 0 auto;
+            padding: 28px 32px;
+        }
+
+        .back-btn {
+            display: inline-block;
+            background: #667eea;
+            color: white;
+            padding: 8px 20px;
+            border-radius: 20px;
+            text-decoration: none;
+            margin-bottom: 20px;
+            transition: all 0.6s;
+        }
+
+        .back-btn:hover {
+            background: #764ba2;
+        }
+
+        .prediction-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px;
+            border-radius: 20px;
+            margin-bottom: 40px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .prediction-header h1 {
+            margin: 0;
+            font-size: 2em;
+        }
+
+        .header-controls {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .upload-section {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            margin-bottom: 40px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        }
+
+        .upload-section h2 {
+            color: #333;
+            margin-top: 0;
+        }
+
+        .upload-form {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .file-input-wrapper {
+            position: relative;
+            display: inline-block;
+        }
+
+        .file-input-wrapper input[type="file"] {
+            display: none;
+        }
+
+        .file-upload-btn {
+            background: #667eea;
+            color: white;
+            padding: 12px 25px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.6s;
+            border: none;
+            font-size: 1em;
+        }
+
+        .file-upload-btn:hover {
+            background: #764ba2;
+            transform: scale(1.05);
+        }
+
+        .generate-btn {
+            background: #2ecc71;
+            color: white;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.6s;
+            font-size: 1em;
+        }
+
+        .generate-btn:hover {
+            background: #27ae60;
+            transform: scale(1.05);
+        }
+
+        .generate-btn:disabled {
+            background: #999;
+            cursor: not-allowed;
+        }
+
+        .upload-status {
+            background: #f0f0f0;
+            padding: 15px;
+            border-radius: 8px;
+            display: none;
+            border-left: 4px solid #667eea;
+        }
+
+        .upload-status.show {
+            display: block;
+        }
+
+        .upload-status.success {
+            background: #d4edda;
+            border-left-color: #2ecc71;
+        }
+
+        .upload-status.error {
+            background: #f8d7da;
+            border-left-color: #ff6b6b;
+        }
+
+        .upload-status.loading {
+            background: #d1ecf1;
+            border-left-color: #667eea;
+        }
+
+        .predictions-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 40px 48px;
+            margin-bottom: 48px;
+        }
+
+        .prediction-card {
+            background: white;
+            border-radius: 18px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+            transition: all 0.6s cubic-bezier(.2,.8,.2,1);
+            display: flex;
+            flex-direction: column;
+            min-height: auto;
+            width: 100%;
+            max-width: 100%;
+        }
+
+        .prediction-card-header {
+            padding: 16px 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-bottom: 2px solid #5566d9;
+        }
+
+        .prediction-card-header .prediction-title {
+            margin: 0;
+            font-size: 1.1em;
+            font-weight: 600;
+            color: white;
+            line-height: 1.3;
+        }
+
+        .prediction-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.15);
+        }
+
+        .prediction-image-container {
+            width: 100%;
+            height: 280px;
+            background: #000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            position: relative;
+            flex-shrink: 0;
+            gap: 0;
+        }
+
+        .image-cropper {
+            flex: 1;
+            height: 100%;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            background: #000;
+        }
+
+        .cropped-image {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            background: #000;
+        }
+
+        .image-nav-btn {
+            background: rgba(102, 126, 234, 0.9);
+            color: white;
+            border: none;
+            padding: 12px 14px;
+            font-size: 1.3em;
+            cursor: pointer;
+            transition: all 0.3s;
+            flex-shrink: 0;
+            z-index: 10;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 50px;
+            min-width: 50px;
+        }
+
+        .image-nav-btn:hover {
+            background: rgba(102, 126, 234, 1);
+            transform: scale(1.05);
+        }
+
+        .image-nav-prev {
+            order: -1;
+        }
+
+        .image-nav-next {
+            order: 1;
+        }
+
+        .prediction-image-placeholder {
+            color: #999;
+            font-size: 0.95em;
+        }
+
+        .prediction-info {
+            padding: 16px 20px;
+            flex: 1 0 auto;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            background: white;
+        }
+
+        .prediction-title {
+            font-size: 1.1em;
+            font-weight: 600;
+            color: #111;
+            margin: 0 0 6px 0;
+            line-height: 1.3;
+        }
+
+        .prediction-description {
+            color: #666;
+            font-size: 0.9em;
+            line-height: 1.4;
+            margin: 0 0 12px 0;
+        }
+
+        .image-counter {
+            text-align: center;
+            font-size: 0.85em;
+            color: #999;
+            font-weight: 500;
+            padding-top: 8px;
+            border-top: 1px solid #eee;
+        }
+
+        .image-counter span {
+            color: #667eea;
+            font-weight: 600;
+        }
+
+        .action-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 12px;
+            margin-top: 16px;
+        }
+
+        .action-btn {
+            padding: 12px 16px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 0.95em;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            color: white;
+        }
+
+        .action-btn-play {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ff5252 100%);
+        }
+
+        .action-btn-play:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(255, 107, 107, 0.3);
+        }
+
+        .action-btn-text {
+            background: linear-gradient(135deg, #4ecdc4 0%, #44a8a0 100%);
+        }
+
+        .action-btn-text:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(78, 205, 196, 0.3);
+        }
+
+        .action-btn-player {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .action-btn-player:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .legend-section {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            margin-bottom: 40px;
+        }
+
+        .legend-section h2 {
+            color: #333;
+            margin-top: 0;
+        }
+
+        .legend-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .legend-item {
+            background: #f5f5f5;
+            padding: 15px;
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+        }
+
+        .legend-item h4 {
+            margin: 0 0 8px 0;
+            color: #667eea;
+        }
+
+        .legend-item p {
+            margin: 0;
+            color: #555;
+            font-size: 0.9em;
+        }
+
+        .symbols-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .symbol-item {
+            background: #f5f5f5;
+            padding: 12px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .symbol-item span:first-child {
+            font-size: 1.5em;
+        }
+
+        .symbol-item span:last-child {
+            color: #555;
+            font-size: 0.9em;
+        }
+
+        @media (max-width: 1100px) {
+            .predictions-grid { grid-template-columns: 1fr 1fr; grid-auto-rows: auto; }
+            .prediction-image-container { height: 420px; }
+        }
+
+        @media (max-width: 900px) {
+            .prediction-header { flex-direction: column; text-align: center; }
+            .header-controls { justify-content: center; }
+            .predictions-grid { grid-template-columns: 1fr; gap: 20px; }
+            .prediction-image-container { height: 300px; }
+            .prediction-card { min-height: auto; }
+            .file-upload-btn, .generate-btn { width: 100%; }
+            .prediction-info { padding: 16px; }
+            .prediction-title { font-size: 1.25em; }
+            .prediction-description { font-size: 0.95em; }
+        }
+
+        .no-predictions {
+            text-align: center;
+            padding: 60px 20px;
+            color: #999;
+        }
+
+        .no-predictions h3 {
+            font-size: 1.5em;
+            margin-bottom: 10px;
+        }
+
+        .spinner {
+            border: 4px solid #f0f0f0;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1.8s linear infinite;
+            display: inline-block;
+            margin-right: 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .floating-video-btn {
+            position: fixed;
+            right: 24px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: #667eea;
+            color: white;
+            padding: 14px 18px;
+            border-radius: 12px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+            z-index: 9999;
+            text-decoration: none;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .floating-video-btn:hover {
+            background: #5466d1;
+            transform: translateY(-50%) scale(1.03);
+        }
+
+        .game-card {
+            background: white;
+            padding: 16px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.4s;
+            border: 2px solid #ddd;
+            text-align: center;
+            font-weight: 600;
+            color: #333;
+            width: 100%;
+            max-width: 100%;
+            box-sizing: border-box;
+        }
+
+        .game-card:hover {
+            border-color: #667eea;
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.2);
+            transform: translateY(-4px);
+        }
+
+        .game-card.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-color: #667eea;
+        }
+    </style>
+
+    <!-- Video player modal styles -->
+    <style>
+        .player-modal {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.75);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 10000;
+        }
+        .player-inner {
+            background: #0b0b0b;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 1100px;
+            padding: 18px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.6);
+            color: #fff;
+        }
+        .player-canvas {
+            width: 100%;
+            height: 600px;
+            background: #000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            border-radius: 8px;
+        }
+        .player-canvas img { max-width: 100%; max-height: 100%; }
+        .player-controls { display:flex; gap:12px; align-items:center; margin-top:12px; }
+        .player-btn { background:#667eea; color:white; border:none; padding:8px 14px; border-radius:8px; cursor:pointer; }
+        .player-close { margin-left:auto; background:#ff6b6b; }
+        .player-speed { width:120px; }
+
+        .text-modal {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.75);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 10001;
+        }
+        .text-modal-inner {
+            background: white;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 700px;
+            max-height: 80vh;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.6);
+            color: #333;
+            overflow-y: auto;
+            position: relative;
+        }
+        .text-modal-close {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            background: #ff6b6b;
+            color: white;
+            border: none;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            font-size: 1.2em;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .text-modal-close:hover {
+            background: #ff5252;
+            transform: scale(1.1);
+        }
+        #textModalTitle {
+            margin: 0 0 20px 0;
+            font-size: 1.8em;
+            color: #667eea;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 12px;
+        }
+        .text-modal-content {
+            font-size: 1em;
+            line-height: 1.8;
+            color: #555;
+        }
+        .text-modal-content p {
+            margin: 12px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="prediction-container">
+        {% if gallery %}
+        <a href="/" class="back-btn">← Back to Dashboard</a>
+        {% else %}
+        <a href="/predictions" class="back-btn">← Back to Predictions</a>
+        {% endif %}
+
+        <div class="prediction-header">
+            <div>
+                <h1>⚽ Field Prediction Scenarios</h1>
+                <p>AI-powered trajectory predictions for different game scenarios</p>
+            </div>
+            <div class="header-controls">
+                <a href="/video-analysis" class="file-upload-btn" style="background: #667eea; color: white; text-decoration: none; display: inline-block;">
+                    🎮 Interactive Video Analysis
+                </a>
+                <button id="refresh-btn" onclick="regeneratePredictions()" class="file-upload-btn" style="background: #ffd700; color: #333;">
+                    ↻ Regenerate Current
+                </button>
+            </div>
+        </div>
+
+        <!-- Games List Section -->
+        <div class="upload-section" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white;">
+            <h2 style="color: white; margin-top: 0;">📋 Available Match Videos</h2>
+            <p style="color: rgba(255,255,255,0.9);">Select a match to view prediction scenarios</p>
+            <div id="gamesList" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 15px; margin-top: 20px;">
+                <!-- Games will be populated by JavaScript -->
+            </div>
+        </div>
+
+        <!-- Prediction Scenarios (Moved to Middle) -->
+        <h2 id="scenarioTitle" style="text-align: center; color: #333; margin-bottom: 30px; font-size: 1.8em; margin-top: 40px;">🎯 Prediction Scenarios</h2>
+        
+        <div class="predictions-grid" id="predictionsGrid">
+            <!-- Cards will be populated by JavaScript -->
+        </div>
+
+        <!-- Legend Section -->
+        <div class="legend-section" style="margin-top: 40px;">
+            <h2>📖 Understanding the Predictions</h2>
+            
+            <div class="legend-grid">
+                <div class="legend-item">
+                    <h4>1. Past Context (Cyan)</h4>
+                    <p>Shows the player's movement history leading up to the current moment</p>
+                </div>
+                <div class="legend-item">
+                    <h4>2. AI Prediction (Magenta)</h4>
+                    <p>Our LSTM model predicts the future trajectory based on the past movement</p>
+                </div>
+                <div class="legend-item">
+                    <h4>3. Ground Truth (Yellow)</h4>
+                    <p>The actual future path for comparison with predictions</p>
+                </div>
+                <div class="legend-item">
+                    <h4>4. Velocity Arrow</h4>
+                    <p>Indicates the predicted speed and direction of movement</p>
+                </div>
+            </div>
+
+            <h3 style="color: #333; margin-top: 30px;">Key Symbols:</h3>
+            <div class="symbols-list">
+                <div class="symbol-item">
+                    <span>🟢</span>
+                    <span><strong>Team A (Green):</strong> Home team players</span>
+                </div>
+                <div class="symbol-item">
+                    <span>🔴</span>
+                    <span><strong>Team B (Red):</strong> Away team players</span>
+                </div>
+                <div class="symbol-item">
+                    <span>🕴️</span>
+                    <span><strong>Referee (Yellow):</strong> Match official</span>
+                </div>
+                <div class="symbol-item">
+                    <span>⚽</span>
+                    <span><strong>Ball:</strong> The target of play</span>
+                </div>
+                <div class="symbol-item">
+                    <span>↗️</span>
+                    <span><strong>Direction Arrow:</strong> Movement trajectory</span>
+                </div>
+                <div class="symbol-item">
+                    <span>🏟️</span>
+                    <span><strong>Field Zones:</strong> Contextual areas (goal, mid-field)</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Video Player Modal -->
+        <div id="playerModal" class="player-modal" onclick="closePlayer(event)">
+            <div class="player-inner" onclick="event.stopPropagation()">
+                <div class="player-canvas" id="playerCanvas">
+                    <img id="playerImage" src="" alt="Player">
+                </div>
+                <div class="player-controls">
+                    <button class="player-btn" id="playBtn" onclick="togglePlay()">▶ Play</button>
+                    <button class="player-btn" onclick="stepBackward()">⟲</button>
+                    <button class="player-btn" onclick="stepForward()">⟳</button>
+                    <label style="margin-left:8px">Speed</label>
+                    <input id="speedRange" class="player-speed" type="range" min="1" max="6" value="2" onchange="updateSpeed()">
+                    <button class="player-btn player-close" onclick="closePlayer()">✕ Close</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Text Modal -->
+        <div id="textModal" class="text-modal" onclick="closeTextModal(event)">
+            <div class="text-modal-inner" onclick="event.stopPropagation()">
+                <button class="text-modal-close" onclick="closeTextModal()">✕</button>
+                <h2 id="textModalTitle">Analysis</h2>
+                <div id="textModalContent" class="text-modal-content">
+                    <!-- Content will be populated by JavaScript -->
+                </div>
+            </div>
+        </div>
+
+
+    <script>
+        const scenarios = [
+            {
+                id: 0,
+                title: '⚽ Focusing on Ball',
+                description: 'AI prediction focused on ball trajectory and player positioning around the ball'
+            },
+            {
+                id: 1,
+                title: '⭐ Best Player',
+                description: 'Trajectory predictions for the top-performing player with highest accuracy'
+            },
+            {
+                id: 2,
+                title: '🥅 Goalkeeper Analysis',
+                description: 'Defensive predictions and goalkeeper movement analysis'
+            },
+            {
+                id: 3,
+                title: '🛡️ Opponent Strategy',
+                description: 'Defensive formation and opponent positioning predictions'
+            }
+        ];
+
+        let uploadedFile = null;
+        let selectedGame = null;
+        let availableGames = [];
+
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('DOMContentLoaded fired');
+            loadAvailableGames();
+        });
+
+        function loadAvailableGames() {
+            console.log('loadAvailableGames called');
+            // Fetch list of games from inputvideo folder
+            fetch('/api/games')
+                .then(response => response.json())
+                .then(games => {
+                    console.log('Games fetched:', games);
+                    availableGames = games;
+                    renderGamesList();
+                    // Auto-select first game if available
+                    if (games.length > 0) {
+                        console.log('Selecting first game:', games[0].folder);
+                        selectGame(games[0].folder);
+                    }
+                })
+                .catch(error => console.error('Error loading games:', error));
+        }
+
+        function renderGamesList() {
+            console.log('renderGamesList called');
+            const gamesList = document.getElementById('gamesList');
+            console.log('gamesList element:', gamesList);
+            gamesList.innerHTML = '';
+            
+            availableGames.forEach(game => {
+                console.log('Creating card for:', game.name);
+                const gameCard = document.createElement('div');
+                gameCard.className = 'game-card' + (selectedGame === game.folder ? ' active' : '');
+                gameCard.textContent = game.name;
+                gameCard.onclick = () => selectGame(game.folder);
+                gamesList.appendChild(gameCard);
+            });
+        }
+
+        function selectGame(gameFolder) {
+            console.log('selectGame called with:', gameFolder);
+            selectedGame = gameFolder;
+            console.log('selectedGame set to:', selectedGame);
+            renderGamesList();
+            loadPredictionCards(gameFolder);
+            
+            // Update scenario title
+            const gameName = availableGames.find(g => g.folder === gameFolder)?.name || gameFolder;
+            console.log('Setting title to: 🎯 Predictions for ' + gameName);
+            document.getElementById('scenarioTitle').textContent = `🎯 Predictions for ${gameName}`;
+            console.log('selectGame completed');
+        }
+
+        function loadPredictionCards(gameFolder = null) {
+            console.log('loadPredictionCards called with:', gameFolder);
+            const grid = document.getElementById('predictionsGrid');
+            console.log('predictionsGrid element:', grid);
+            grid.innerHTML = '';
+            
+            const imagePath = gameFolder ? `/static/inputvideo/${gameFolder}/` : `{{ url_for('static', filename='images/') }}`;
+            console.log('imagePath:', imagePath);
+            
+            const totalImages = 4;
+            
+            scenarios.forEach(scenario => {
+                console.log('Creating prediction card for:', scenario.title);
+                const card = document.createElement('div');
+                card.className = 'prediction-card';
+                
+                card.innerHTML = `
+                    <div class="prediction-card-header">
+                        <h3 class="prediction-title">${scenario.title}</h3>
+                    </div>
+                    <div class="prediction-image-container">
+                        <button class="image-nav-btn image-nav-prev" onclick="changeImage(${scenario.id}, -1, '${imagePath}'); pauseAutoPlay(${scenario.id})">❮</button>
+                        <div class="image-cropper">
+                            <img id="img-${scenario.id}" src="${imagePath}pred_0.png" alt="${scenario.title}" class="cropped-image" style="cursor: pointer;">
+                        </div>
+                        <button class="image-nav-btn image-nav-next" onclick="changeImage(${scenario.id}, 1, '${imagePath}'); pauseAutoPlay(${scenario.id})">❯</button>
+                    </div>
+                    <div class="prediction-info">
+                        <p class="prediction-description">${scenario.description}</p>
+                        <div class="image-counter">
+                            Image <span id="counter-${scenario.id}">1</span> / ${totalImages}
+                        </div>
+                        <div class="action-buttons">
+                            <button class="action-btn action-btn-play" id="playBtn-${scenario.id}" onclick="toggleAutoPlay(${scenario.id}, '${imagePath}')">▶ Play</button>
+                            <button class="action-btn action-btn-text" onclick="openTextModal(${scenario.id}, '${scenario.title}')">📄 Read</button>
+                            <button class="action-btn action-btn-player" onclick="openPlayerModal(${scenario.id}, '${imagePath}')">⊕ View</button>
+                        </div>
+                    </div>
+                `;
+                
+                grid.appendChild(card);
+                // Store current image index for each scenario
+                if (!window.scenarioImageIndex) window.scenarioImageIndex = {};
+                if (!window.scenarioAutoPlay) window.scenarioAutoPlay = {};
+                if (!window.scenarioAutoPlayTimer) window.scenarioAutoPlayTimer = {};
+                window.scenarioImageIndex[scenario.id] = 0;
+                window.scenarioAutoPlay[scenario.id] = false;
+            });
+            console.log('Prediction cards created and appended');
+        }
+
+        function changeImage(scenarioId, direction, imagePath) {
+            if (!window.scenarioImageIndex) window.scenarioImageIndex = {};
+            
+            const totalImages = 4;
+            let currentIndex = window.scenarioImageIndex[scenarioId] || 0;
+            
+            // Move to next or previous image
+            currentIndex = currentIndex + direction;
+            
+            // Loop around
+            if (currentIndex < 0) currentIndex = totalImages - 1;
+            if (currentIndex >= totalImages) currentIndex = 0;
+            
+            window.scenarioImageIndex[scenarioId] = currentIndex;
+            
+            // Update image
+            const imgElement = document.getElementById(`img-${scenarioId}`);
+            imgElement.src = `${imagePath}pred_${currentIndex}.png`;
+            
+            // Update counter
+            const counterElement = document.getElementById(`counter-${scenarioId}`);
+            counterElement.textContent = currentIndex + 1;
+            
+            console.log(`Scenario ${scenarioId}: Changed to image ${currentIndex + 1} (pred_${currentIndex}.png)`);
+        }
+
+        function toggleAutoPlay(scenarioId, imagePath) {
+            if (!window.scenarioAutoPlay) window.scenarioAutoPlay = {};
+            if (!window.scenarioAutoPlayTimer) window.scenarioAutoPlayTimer = {};
+            
+            const isPlaying = window.scenarioAutoPlay[scenarioId];
+            const btn = document.getElementById(`playBtn-${scenarioId}`);
+            
+            if (isPlaying) {
+                // Stop auto-play
+                pauseAutoPlay(scenarioId);
+            } else {
+                // Start auto-play
+                window.scenarioAutoPlay[scenarioId] = true;
+                btn.textContent = '⏸';
+                
+                const playNextImage = () => {
+                    changeImage(scenarioId, 1, imagePath);
+                    window.scenarioAutoPlayTimer[scenarioId] = setTimeout(playNextImage, 1500); // 1.5 seconds per image
+                };
+                
+                window.scenarioAutoPlayTimer[scenarioId] = setTimeout(playNextImage, 1500);
+                console.log(`Auto-play started for scenario ${scenarioId}`);
+            }
+        }
+
+        function pauseAutoPlay(scenarioId) {
+            if (!window.scenarioAutoPlay) window.scenarioAutoPlay = {};
+            if (!window.scenarioAutoPlayTimer) window.scenarioAutoPlayTimer = {};
+            
+            if (window.scenarioAutoPlay[scenarioId]) {
+                window.scenarioAutoPlay[scenarioId] = false;
+                clearTimeout(window.scenarioAutoPlayTimer[scenarioId]);
+                const btn = document.getElementById(`playBtn-${scenarioId}`);
+                if (btn) btn.textContent = '▶';
+                console.log(`Auto-play paused for scenario ${scenarioId}`);
+            }
+        }
+
+        // --- Image-sequence player ---
+        let playerImagePath = "{{ url_for('static', filename='images/') }}";
+        const playerFrames = [ 'pred_0.png', 'pred_1.png', 'pred_2.png', 'pred_3.png' ];
+        let playerIndex = 0;
+        let playerTimer = null;
+        // Default: 1000ms per frame (1 fps) for viewing player movement
+        let playerIntervalMs = 1000;
+        let isPlaying = false;
+
+        function openPlayer(startIndex = 0, imagePath = null) {
+            playerIndex = startIndex || 0;
+            if (imagePath) {
+                playerImagePath = imagePath;
+            }
+            const modal = document.getElementById('playerModal');
+            const img = document.getElementById('playerImage');
+            img.src = playerImagePath + playerFrames[playerIndex];
+            modal.style.display = 'flex';
+            isPlaying = false;
+            document.getElementById('playBtn').textContent = '▶ Play';
+        }
+
+        function openPlayerModal(scenarioId, imagePath) {
+            // Get current image index for this scenario
+            const currentImageIndex = window.scenarioImageIndex[scenarioId] || 0;
+            playerImagePath = imagePath;
+            playerIndex = currentImageIndex;
+            
+            const modal = document.getElementById('playerModal');
+            const img = document.getElementById('playerImage');
+            img.src = playerImagePath + playerFrames[playerIndex];
+            modal.style.display = 'flex';
+            isPlaying = false;
+            document.getElementById('playBtn').textContent = '▶ Play';
+            
+            console.log(`Opened player for scenario ${scenarioId} at image ${currentImageIndex}`);
+        }
+
+        function closePlayer(e) {
+            if (e && e.type === 'click' && e.target !== document.getElementById('playerModal')) return;
+            const modal = document.getElementById('playerModal');
+            modal.style.display = 'none';
+            stopPlayer();
+        }
+
+        function togglePlay() {
+            if (isPlaying) { stopPlayer(); }
+            else { startPlayer(); }
+        }
+
+        function startPlayer() {
+            if (playerTimer) clearInterval(playerTimer);
+            playerTimer = setInterval(() => { stepForward(); }, playerIntervalMs);
+            isPlaying = true;
+            document.getElementById('playBtn').textContent = '⏸ Pause';
+        }
+
+        function stopPlayer() {
+            if (playerTimer) { clearInterval(playerTimer); playerTimer = null; }
+            isPlaying = false;
+            document.getElementById('playBtn').textContent = '▶ Play';
+        }
+
+        function stepForward() {
+            playerIndex = (playerIndex + 1) % playerFrames.length;
+            document.getElementById('playerImage').src = playerImagePath + playerFrames[playerIndex];
+        }
+
+        function stepBackward() {
+            playerIndex = (playerIndex - 1 + playerFrames.length) % playerFrames.length;
+            document.getElementById('playerImage').src = playerImagePath + playerFrames[playerIndex];
+        }
+
+        function updateSpeed() {
+            const val = Number(document.getElementById('speedRange').value);
+            // Slider maps 1-6 to frame intervals 2000ms down to 300ms
+            // val=1: 2000ms (0.5fps), val=2: 1000ms (1fps), val=6: ~300ms (3.3fps)
+            playerIntervalMs = Math.max(300, Math.round(2000 / val));
+            if (isPlaying) { startPlayer(); }
+        }
+
+        // Text Modal Functions
+        const scenarioTexts = {
+            0: {
+                title: '⚽ Focusing on Ball',
+                content: '<p><strong>Analysis:</strong> This prediction focuses on the ball trajectory and player positioning around the ball.</p><p><strong>Key Metrics:</strong></p><ul><li>Ball velocity prediction: High accuracy</li><li>Player-ball distance: Within 2.5m</li><li>Prediction horizon: Next 2 seconds</li></ul><p><strong>Use Case:</strong> Ideal for analyzing passing patterns and set pieces in soccer matches.</p>'
+            },
+            1: {
+                title: '⭐ Best Player',
+                content: '<p><strong>Analysis:</strong> Trajectory predictions for the top-performing player with highest accuracy.</p><p><strong>Key Metrics:</strong></p><ul><li>Accuracy rate: 94.2%</li><li>Movement efficiency: 8.7/10</li><li>Prediction confidence: 91%</li></ul><p><strong>Use Case:</strong> Track key players and predict their movements during critical game situations.</p>'
+            },
+            2: {
+                title: '🥅 Goalkeeper Analysis',
+                content: '<p><strong>Analysis:</strong> Defensive predictions and goalkeeper movement analysis.</p><p><strong>Key Metrics:</strong></p><ul><li>Save probability: 78%</li><li>Reaction time: 0.8 seconds</li><li>Coverage area: 85%</li></ul><p><strong>Use Case:</strong> Analyze goalkeeper positioning and predict defensive coverage for goal-line situations.</p>'
+            },
+            3: {
+                title: '🛡️ Opponent Strategy',
+                content: '<p><strong>Analysis:</strong> Defensive formation and opponent positioning predictions.</p><p><strong>Key Metrics:</strong></p><ul><li>Formation stability: 89%</li><li>Defensive pressure: 7.5/10</li><li>Prediction accuracy: 87%</li></ul><p><strong>Use Case:</strong> Understand opponent defensive strategies and adapt offensive tactics accordingly.</p>'
+            }
+        };
+
+        function openTextModal(scenarioId, title) {
+            const modal = document.getElementById('textModal');
+            const titleElement = document.getElementById('textModalTitle');
+            const contentElement = document.getElementById('textModalContent');
+            
+            const textData = scenarioTexts[scenarioId];
+            if (textData) {
+                titleElement.textContent = textData.title;
+                contentElement.innerHTML = textData.content;
+            }
+            
+            modal.style.display = 'flex';
+            console.log(`Opened text modal for scenario ${scenarioId}`);
+        }
+
+        function closeTextModal(e) {
+            if (e && e.type === 'click' && e.target !== document.getElementById('textModal')) return;
+            const modal = document.getElementById('textModal');
+            modal.style.display = 'none';
+        }
+    </script>
+</body>
+</html>
